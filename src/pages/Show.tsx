@@ -70,28 +70,30 @@ export function Show() {
             <span>WT</span>
           </div>
         )}
-      </div>
+      <div className="detail-body">
+        <div className="detail-header">        
+          <div className="detail-info">
+            <h1>{title}</h1>
+            {title !== show.name && <p className="detail-original">{show.name}</p>}
 
-      <div className="detail-info">
-        <button type="button" className="link-btn detail-back" onClick={() => window.history.back()}>
-          <span aria-hidden="true">←</span> {t(lang, 'show.back')}
-        </button>
-        <h1>{title}</h1>
-        {title !== show.name && <p className="detail-original">{show.name}</p>}
-
-        <div className="detail-meta">
-          <span className="chip">{t(lang, show.type === 'movie' ? 'show.movie' : 'show.series')}</span>
-          {show.year && <span className="chip">{show.year}</span>}
-          {show.status && <span className="chip">{localizeStatus(lang, show.status)}</span>}
-          {show.runtime ? <span className="chip">{show.runtime} min</span> : null}
+            <div className="detail-meta">
+              <span className="chip">{t(lang, show.type === 'movie' ? 'show.movie' : 'show.series')}</span>
+              {show.year && <span className="chip">{show.year}</span>}
+              {show.status && <span className="chip">{localizeStatus(lang, show.status)}</span>}
+              {show.runtime ? <span className="chip">{show.runtime} min</span> : null}
+            </div>
+          </div>
+          <button type="button" className="link-btn detail-back" onClick={() => window.history.back()}>
+            <span aria-hidden="true">←</span> {t(lang, 'show.back')}
+          </button>
         </div>
-
-        {overview && (
-          <>
-            <h2>{t(lang, 'show.overview')}</h2>
-            <p className="detail-overview">{overview}</p>
-          </>
-        )}
+          {overview && (
+            <>
+              <h2>{t(lang, 'show.overview')}</h2>
+              <p className="detail-overview">{overview}</p>
+            </>
+          )}
+        </div>
       </div>
     </article>
   )
