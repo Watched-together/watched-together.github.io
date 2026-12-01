@@ -41,6 +41,7 @@ export function ShowCard({ show }: ShowCardProps) {
       <div className={`thumb${imageState === 'loaded' ? ' is-loaded' : ''}`}>
         {show.poster && imageState !== 'error' ? (
           <img
+            className='poster-image'
             src={show.poster}
             alt={title}
             loading="lazy"
@@ -52,16 +53,15 @@ export function ShowCard({ show }: ShowCardProps) {
             <span>WT</span>
           </div>
         )}
+        <div className="card-body">
+          <h3 className="title" title={title}>
+            {title}
+          </h3>
+            {showOriginal && <p className="subtitle">{show.name}</p>}
+          <p className="meta">{meta}</p>
+        </div>
         {imageState === 'loading' && <div className="thumb-skeleton" />}
         <span className="badge">{t(lang, show.type === 'movie' ? 'badge.movie' : 'badge.series')}</span>
-      </div>
-
-      <div className="card-body">
-        <h3 className="title" title={title}>
-          {title}
-        </h3>
-        {showOriginal && <p className="subtitle">{show.name}</p>}
-        <p className="meta">{meta}</p>
       </div>
     </article>
   )
