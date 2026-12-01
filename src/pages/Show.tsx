@@ -1,13 +1,18 @@
 import { useEffect, useState } from 'react'
+import { Carousel, type CarouselItem } from '../components/Carousel'
 import { useLang } from '../contexts/LanguageContext'
 import { localizeStatus, t } from '../i18n'
 import { useRouter } from '../router'
 import {
+  isArtworkType,
+  isScreenshotArtwork,
   localizeOverview,
   localizeTitle,
   tvdb,
   type MediaType,
+  type TvdbArtwork,
   type TvdbShow,
+  type TvdbTrailer,
 } from '../services/tvdb'
 
 export function Show() {
@@ -17,6 +22,8 @@ export function Show() {
   const type = ((new URLSearchParams(search).get('type') as MediaType) || 'series') as MediaType
 
   const [show, setShow] = useState<TvdbShow | null>(null)
+  const [artworks, setArtworks] = useState<TvdbArtwork[]>([])
+  const [trailers, setTrailers] = useState<TvdbTrailer[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
 
@@ -24,6 +31,7 @@ export function Show() {
     let active = true
     setLoading(true)
     setFailed(false)
+    setArtworks([])
     tvdb
       .getShow(id, type, lang)
       .then((data) => {
@@ -41,6 +49,40 @@ export function Show() {
       active = false
     }
   }, [id, type, lang])
+
+  useEffect(() => {
+    if (!show) return
+    let active = true
+    tvdb
+      .getArtworks(show.id, show.type)
+      .then((items) => {
+        if (!active) return
+        setArtworks(items)
+      })
+      .catch(() => {
+        if (active) setArtworks([])
+      })
+    return () => {
+      active = false
+    }
+  }, [show])
+
+  useEffect(() => {
+    if (!show) return
+    let active = true
+    tvdb
+      .getTrailers(show.id, show.type)
+      .then((items) => {
+        if (!active) return
+        setTrailers(items)
+      })
+      .catch(() => {
+        if (active) setTrailers([])
+      })
+    return () => {
+      active = false
+    }
+  }, [show])
 
   if (loading) {
     return <div className="empty">{t(lang, 'common.loading')}</div>
@@ -60,41 +102,91 @@ export function Show() {
   const title = localizeTitle(show, lang)
   const overview = localizeOverview(show, lang)
 
-  return (
-    <article className="detail">
-      <div className="detail-poster">
-        {show.poster ? (
-          <img src={show.poster} alt={title} />
-        ) : (
-          <div className="poster-fallback" aria-hidden="true">
-            <span>WT</span>
-          </div>
-        )}
-      <div className="detail-body">
-        <div className="detail-header">        
-          <div className="detail-info">
-            <h1>{title}</h1>
-            {title !== show.name && <p className="detail-original">{show.name}</p>}
+  const screenshotItems: CarouselItem[] = artworks
+    .filter(isScreenshotArtwork)
+    .map((artwork) => ({ src: artwork.image, alt: title }))
 
-            <div className="detail-meta">
-              <span className="chip">{t(lang, show.type === 'movie' ? 'show.movie' : 'show.series')}</span>
-              {show.year && <span className="chip">{show.year}</span>}
-              {show.status && <span className="chip">{localizeStatus(lang, show.status)}</span>}
-              {show.runtime ? <span className="chip">{show.runtime} min</span> : null}
+  const posterArts = artworks
+    .filter((artwork) => isArtworkType(artwork.type) && (artwork.height ?? 0) > (artwork.width ?? 0))
+    .map((artwork) => ({ src: artwork.image, alt: title }))
+  const backdropArts = artworks
+    .filter((artwork) => isArtworkType(artwork.type) && (artwork.height ?? 0) <= (artwork.width ?? 0))
+    .map((artwork) => ({ src: artwork.image, alt: title }))
+
+  const artGroups: { heading: string; items: CarouselItem[]; variant: 'poster' | 'art' }[] = []
+  if (posterArts.length > 0) {
+    artGroups.push({ heading: t(lang, 'show.artwork'), items: posterArts, variant: 'poster' })
+  }
+  if (backdropArts.length > 0) {
+    artGroups.push({ heading: t(lang, 'show.backdrops'), items: backdropArts, variant: 'art' })
+  }
+
+  const trailerItems: CarouselItem[] = trailers
+    .filter((trailer) => trailer.image)
+    .map((trailer) => ({ src: trailer.image as string, alt: trailer.name }))
+
+  return (
+      <article className="detail">
+        <div className="detail-poster">
+          {show.poster ? (
+            <img src={show.poster} alt={title} />
+          ) : (
+            <div className="poster-fallback" aria-hidden="true">
+              <span>WT</span>
+            </div>
+          )}
+          <div className="detail-body">
+            <div className="detail-header">
+              <div className="detail-info">
+                <h1>{title}</h1>
+                {title !== show.name && <p className="detail-original">{show.name}</p>}
+                <div className="detail-meta">
+                  <span className="chip">{t(lang, show.type === 'movie' ? 'show.movie' : 'show.series')}</span>
+                  {show.year && <span className="chip">{show.year}</span>}
+                  {show.status && <span className="chip">{localizeStatus(lang, show.status)}</span>}
+                  {show.runtime ? <span className="chip">{show.runtime} min</span> : null}
+                </div>
+              </div>
+              <button type="button" className="link-btn detail-back" onClick={() => window.history.back()}>
+                <span aria-hidden="true">←</span> {t(lang, 'show.back')}
+              </button>
+            </div>
+            <div>
+              {overview && (
+                <section className="section">
+                  <div className="section-header">
+                    <h2>{t(lang, 'show.overview')}</h2>
+                  </div>
+                  <p className="detail-overview">{overview}</p>
+                </section>
+              )}
+              {trailerItems.length > 0 && (
+                <section className="section">
+                  <div className="section-header">
+                    <h2>{t(lang, 'show.trailers')}</h2>
+                  </div>
+                  <Carousel items={trailerItems} />
+                </section>
+              )}
+              {artGroups.map((group) => (
+                <section className="section" key={group.heading}>
+                  <div className="section-header">
+                    <h2>{group.heading}</h2>
+                  </div>
+                  <Carousel items={group.items} variant={group.variant} />
+                </section>
+              ))}
+              {screenshotItems.length > 0 && (
+                <section className="section">
+                  <div className="section-header">
+                    <h2>{t(lang, 'show.screenshots')}</h2>
+                  </div>
+                  <Carousel items={screenshotItems} />
+                </section>
+              )}
             </div>
           </div>
-          <button type="button" className="link-btn detail-back" onClick={() => window.history.back()}>
-            <span aria-hidden="true">←</span> {t(lang, 'show.back')}
-          </button>
         </div>
-          {overview && (
-            <>
-              <h2>{t(lang, 'show.overview')}</h2>
-              <p className="detail-overview">{overview}</p>
-            </>
-          )}
-        </div>
-      </div>
-    </article>
+      </article>
   )
 }

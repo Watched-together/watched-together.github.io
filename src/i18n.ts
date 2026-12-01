@@ -43,6 +43,10 @@ export const translations = {
       notFound: 'Title not found.',
       series: 'TV series',
       movie: 'Movie',
+      artwork: 'Artwork',
+      screenshots: 'Season Posters',
+      trailers: 'Trailer',
+      backdrops: 'Backdrops',
     },
     watchlist: {
       title: 'Watchlist',
@@ -98,6 +102,10 @@ export const translations = {
       series: 'Series',
       movie: 'Movie',
     },
+    carousel: {
+      prev: 'Previous',
+      next: 'Next',
+    },
     common: {
       loading: 'Loading…',
       error: 'Something went wrong.',
@@ -149,6 +157,10 @@ export const translations = {
       notFound: 'Тайтл не найден.',
       series: 'Сериал',
       movie: 'Фильм',
+      artwork: 'Арт',
+      screenshots: 'Постеры сезонов',
+      trailers: 'Трейлер',
+      backdrops: 'Бэкдропы',
     },
     watchlist: {
       title: 'Список просмотра',
@@ -203,6 +215,10 @@ export const translations = {
     badge: {
       series: 'Сериал',
       movie: 'Фильм',
+    },
+    carousel: {
+      prev: 'Назад',
+      next: 'Вперёд',
     },
     common: {
       loading: 'Загрузка…',

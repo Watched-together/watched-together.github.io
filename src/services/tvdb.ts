@@ -3,6 +3,7 @@
  *  - GET /series/filter?...        -> data[] { id, name, image, year, status, ... }
  *  - GET /series/{id}              -> data { id, name, image, year, status, ... }
  *  - GET /series/{id}/translations/{lang} -> data { name, overview }
+ *  - GET /series/{id}/artworks     -> data[] { id, type, image, ... }
  *  - GET /movies/{id}              -> same shape as series
  */
 
@@ -33,6 +34,43 @@ export interface TvdbShow {
   year?: string
   status?: string
   runtime?: number
+}
+
+export interface TvdbArtwork {
+  id: string
+  type: string
+  image: string
+  name?: string
+  width?: number
+  height?: number
+}
+
+export interface TvdbTrailer {
+  id: string
+  name: string
+  image?: string
+}
+
+/**
+ * TheTVDB artwork types that belong to the "art" carousel (poster / backdrop /
+ * fanart / logo). Verified against live API responses: 1 - graphical, 2 - poster,
+ * 3 - fanart/background. Other types (screenshots, icons, clear art, season
+ * banners) are used for their own carousels.
+ */
+const ART_TYPES = new Set(['1', '2', '3'])
+
+const DECORATIVE_ART_TYPES = new Set(['5', '7', '22', '23'])
+
+export function isArtworkType(type: string): boolean {
+  return ART_TYPES.has(type)
+}
+
+export function isScreenshotArtwork(artwork: TvdbArtwork): boolean {
+  const type = artwork.type.toLowerCase()
+  if (type.includes('screenshot')) return true
+  if (ART_TYPES.has(type)) return false
+  if (DECORATIVE_ART_TYPES.has(type)) return false
+  return true
 }
 
 async function request(path: string): Promise<any> {
@@ -237,6 +275,43 @@ export const tvdb = {
     }
 
     return show
+  },
+
+  async getArtworks(id: string, type: MediaType): Promise<TvdbArtwork[]> {
+    const folder = type === 'movie' ? 'movies' : 'series'
+    const data = await request(`/${folder}/${id}/artworks`)
+    const payload = data?.data
+    const raw = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.artworks)
+        ? payload.artworks
+        : []
+    const artworks: TvdbArtwork[] = raw
+      .filter((item: any) => item?.image ?? item?.image_url)
+      .map((item: any) => ({
+        id: String(item.id ?? ''),
+        type: String(item.type ?? type),
+        image: artworkUrl(item.image ?? item.image_url),
+        name: item.name ? String(item.name) : undefined,
+        width: item.width ? Number(item.width) : undefined,
+        height: item.height ? Number(item.height) : undefined,
+      }))
+    return artworks.filter((artwork) => artwork.image)
+  },
+
+  async getTrailers(id: string, type: MediaType): Promise<TvdbTrailer[]> {
+    const folder = type === 'movie' ? 'movies' : 'series'
+    const data = await request(`/${folder}/${id}/videos`)
+    const payload = data?.data
+    const raw = Array.isArray(payload) ? payload : Array.isArray(payload?.videos) ? payload.videos : []
+    const trailers: TvdbTrailer[] = raw
+      .filter((item: any) => item?.name)
+      .map((item: any) => ({
+        id: String(item.id ?? ''),
+        name: String(item.name ?? ''),
+        image: artworkUrl(item.image ?? item.thumbnail ?? item.poster),
+      }))
+    return trailers
   },
 }
 
