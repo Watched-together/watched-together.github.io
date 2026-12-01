@@ -12,6 +12,30 @@ npm run build    # type-check and build to dist/
 npm run lint     # run oxlint
 ```
 
+### Environment variables
+
+Movies and TV shows come from [TheTVDB](https://thetvdb.com/) (API v4), and
+accounts are handled by [Supabase](https://supabase.com/). Create a `.env.local`
+file in the project root:
+
+```bash
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=your-anon-key
+VITE_TVDB_PROXY_URL=https://svzsxjhqgxwtlwuebivd.supabase.co/functions/v1/tvdb-proxy
+```
+
+**Do not put the TheTVDB key here.** Anything named `VITE_*` is embedded in the
+browser bundle. The key lives in Supabase Edge Function secrets; see the
+[`watched-together-supabase`](../watched-together-supabase) project for the
+`tvdb-proxy` function and setup commands. The anon key is public by design —
+protect your data with Row Level Security.
+
+Values are read by the client at build time, so restart the dev server (and
+rebuild before deploying) after changing them. `.env.local` is gitignored.
+
+If email confirmation is enabled in Supabase, new users confirm their address
+before signing in; otherwise registration signs them in immediately.
+
 ## Publishing to GitHub Pages
 
 The site is served from the `gh-pages` branch.

@@ -4,7 +4,35 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Find movies and TV shows to watch together, with titles and descriptions in English and Russian."
+    />
+    <meta name="theme-color" content="#eff1f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#11111b" media="(prefers-color-scheme: dark)" />
+    <meta property="og:title" content="Watched Together" />
+    <meta
+      property="og:description"
+      content="Find movies and TV shows to watch together, with titles and descriptions in English and Russian."
+    />
+    <meta property="og:type" content="website" />
     <title>Watched Together</title>
+    <script>
+      // Apply the saved theme and language before first paint to avoid a flash.
+      try {
+        var storedTheme = localStorage.getItem('wt-theme')
+        var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+        if (storedTheme === 'dark' || ((!storedTheme || storedTheme === 'system') && prefersDark)) {
+          document.documentElement.classList.add('dark')
+        }
+        var storedLang = localStorage.getItem('wt-lang')
+        if (storedLang === 'en' || storedLang === 'ru') {
+          document.documentElement.lang = storedLang
+        }
+      } catch (error) {
+        /* localStorage may be unavailable — defaults are fine. */
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
