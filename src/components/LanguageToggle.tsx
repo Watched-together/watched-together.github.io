@@ -18,7 +18,7 @@ export function LanguageToggle() {
           type="button"
           className={lang === option.value ? 'active' : ''}
           aria-pressed={lang === option.value}
-          onClick={() =>  {setLang(option.value); window.location.reload()}}
+          onClick={() =>  {setLang(option.value); window.location.pathname = './'}}
         >
           {option.label}
         </button>
