@@ -32,6 +32,17 @@
       } catch (error) {
         /* localStorage may be unavailable — defaults are fine. */
       }
+      try {
+        // GitHub Pages SPA fallback: 404.html stores the deep link here.
+        var redirect = sessionStorage.getItem('wt-redirect')
+        if (redirect) {
+          sessionStorage.removeItem('wt-redirect')
+          if (redirect.startsWith('/')) history.replaceState(null, '', redirect)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
+      } catch (error) {
+        /* storage unavailable — defaults are fine. */
+      }
     </script>
   </head>
   <body>

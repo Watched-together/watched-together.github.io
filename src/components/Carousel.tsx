@@ -5,15 +5,19 @@ import { t } from '../i18n'
 export interface CarouselItem {
   src: string
   alt: string
+  /** Optional YouTube embed URL for trailers (rendered as iframe in the lightbox). */
+  video?: string
 }
 
 interface CarouselProps {
   items: CarouselItem[]
   /** 'art' — арты в формате 16/9 с cover (комбинируются по размеру); 'poster' — полный размер постеров. */
   variant?: 'poster' | 'art'
+  /** When provided, items become clickable and open the lightbox. */
+  onItemClick?: (item: CarouselItem) => void
 }
 
-export function Carousel({ items, variant = 'poster' }: CarouselProps) {
+export function Carousel({ items, variant = 'poster', onItemClick }: CarouselProps) {
   const { lang } = useLang()
   const trackRef = useRef<HTMLDivElement | null>(null)
   const [canPrev, setCanPrev] = useState(false)
@@ -54,7 +58,18 @@ export function Carousel({ items, variant = 'poster' }: CarouselProps) {
         <div className="carousel-track" ref={trackRef} onScroll={updateArrows}>
           {items.map((item, index) => (
             <div className="carousel-item" key={`${item.src}-${index}`}>
-              <img src={item.src} alt={item.alt} loading="lazy" />
+              {onItemClick ? (
+                <button
+                  type="button"
+                  className="carousel-item-btn"
+                  onClick={() => onItemClick(item)}
+                  aria-label={item.alt}
+                >
+                  <img src={item.src} alt={item.alt} loading="lazy" />
+                </button>
+              ) : (
+                <img src={item.src} alt={item.alt} loading="lazy" />
+              )}
             </div>
           ))}
         </div>

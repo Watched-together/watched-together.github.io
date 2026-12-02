@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Watched Together</title>
+    <script>
+      // GitHub Pages has no SPA fallback: unknown paths hit this file.
+      // Remember the deep link and go home, then restore it on the index page.
+      try {
+        sessionStorage.setItem('wt-redirect', location.pathname + location.search + location.hash)
+      } catch (error) {
+        /* storage unavailable — nothing we can do */
+      }
+      location.replace('/')
+    </script>
+  </head>
+  <body></body>
+</html>

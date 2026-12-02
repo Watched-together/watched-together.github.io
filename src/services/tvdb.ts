@@ -49,6 +49,7 @@ export interface TvdbTrailer {
   id: string
   name: string
   image?: string
+  video?: string
 }
 
 /**
@@ -62,13 +63,18 @@ const ART_TYPES = new Set(['1', '2', '3'])
 const DECORATIVE_ART_TYPES = new Set(['5', '7', '22', '23'])
 
 export function isArtworkType(type: string): boolean {
-  return ART_TYPES.has(type)
+  const normalized = type.toLowerCase()
+  if (ART_TYPES.has(normalized)) return true
+  // TheTVDB also returns numeric artwork type IDs (e.g. movie posters = 14,
+  // backgrounds = 15) — treat numeric types as artwork and split by size later.
+  if (/^\d+$/.test(normalized)) return true
+  return false
 }
 
 export function isScreenshotArtwork(artwork: TvdbArtwork): boolean {
   const type = artwork.type.toLowerCase()
   if (type.includes('screenshot')) return true
-  if (ART_TYPES.has(type)) return false
+  if (isArtworkType(type)) return false
   if (DECORATIVE_ART_TYPES.has(type)) return false
   return true
 }
@@ -101,6 +107,18 @@ function artworkUrl(path?: string | null): string | undefined {
   if (!path) return undefined
   if (/^https?:\/\//i.test(path)) return path
   return `${ARTWORK_BASE}${path.startsWith('/') ? '' : '/'}${path}`
+}
+
+function youtubeThumb(url?: string | null): string | undefined {
+  if (!url) return undefined
+  const match = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/.exec(url)
+  return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : undefined
+}
+
+function youtubeEmbed(url?: string | null): string | undefined {
+  if (!url) return undefined
+  const match = /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/.exec(url)
+  return match ? `https://www.youtube.com/embed/${match[1]}` : undefined
 }
 
 function statusName(status: unknown): string | undefined {
@@ -278,8 +296,8 @@ export const tvdb = {
   },
 
   async getArtworks(id: string, type: MediaType): Promise<TvdbArtwork[]> {
-    const folder = type === 'movie' ? 'movies' : 'series'
-    const data = await request(`/${folder}/${id}/artworks`)
+    const path = type === 'movie' ? `/movies/${id}/extended` : `/series/${id}/artworks`
+    const data = await request(path)
     const payload = data?.data
     const raw = Array.isArray(payload)
       ? payload
@@ -300,16 +318,23 @@ export const tvdb = {
   },
 
   async getTrailers(id: string, type: MediaType): Promise<TvdbTrailer[]> {
-    const folder = type === 'movie' ? 'movies' : 'series'
-    const data = await request(`/${folder}/${id}/videos`)
+    const path = type === 'movie' ? `/movies/${id}/extended` : `/series/${id}/videos`
+    const data = await request(path)
     const payload = data?.data
-    const raw = Array.isArray(payload) ? payload : Array.isArray(payload?.videos) ? payload.videos : []
+    const raw = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.videos)
+        ? payload.videos
+        : Array.isArray(payload?.trailers)
+          ? payload.trailers
+          : []
     const trailers: TvdbTrailer[] = raw
       .filter((item: any) => item?.name)
       .map((item: any) => ({
         id: String(item.id ?? ''),
         name: String(item.name ?? ''),
-        image: artworkUrl(item.image ?? item.thumbnail ?? item.poster),
+        image: artworkUrl(item.image ?? item.thumbnail ?? item.poster) ?? youtubeThumb(item.url),
+        video: youtubeEmbed(item.url),
       }))
     return trailers
   },

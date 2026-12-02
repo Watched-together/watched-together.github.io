@@ -43,7 +43,7 @@ export const translations = {
       notFound: 'Title not found.',
       series: 'TV series',
       movie: 'Movie',
-      artwork: 'Artwork',
+      artwork: 'Posters',
       screenshots: 'Season Posters',
       trailers: 'Trailer',
       backdrops: 'Backdrops',
@@ -105,6 +105,7 @@ export const translations = {
     carousel: {
       prev: 'Previous',
       next: 'Next',
+      close: 'Close',
     },
     common: {
       loading: 'Loading…',
@@ -157,7 +158,7 @@ export const translations = {
       notFound: 'Тайтл не найден.',
       series: 'Сериал',
       movie: 'Фильм',
-      artwork: 'Арт',
+      artwork: 'Постеры',
       screenshots: 'Постеры сезонов',
       trailers: 'Трейлер',
       backdrops: 'Бэкдропы',
@@ -219,6 +220,7 @@ export const translations = {
     carousel: {
       prev: 'Назад',
       next: 'Вперёд',
+      close: 'Закрыть',
     },
     common: {
       loading: 'Загрузка…',

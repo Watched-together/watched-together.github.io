@@ -26,6 +26,7 @@ export function Show() {
   const [trailers, setTrailers] = useState<TvdbTrailer[]>([])
   const [loading, setLoading] = useState(true)
   const [failed, setFailed] = useState(false)
+  const [lightbox, setLightbox] = useState<CarouselItem | null>(null)
 
   useEffect(() => {
     let active = true
@@ -49,6 +50,15 @@ export function Show() {
       active = false
     }
   }, [id, type, lang])
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightbox(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox])
 
   useEffect(() => {
     if (!show) return
@@ -108,9 +118,11 @@ export function Show() {
 
   const posterArts = artworks
     .filter((artwork) => isArtworkType(artwork.type) && (artwork.height ?? 0) > (artwork.width ?? 0))
+    .sort((a, b) => (b.height ?? 0) * (b.width ?? 0) - (a.height ?? 0) * (a.width ?? 0))
     .map((artwork) => ({ src: artwork.image, alt: title }))
   const backdropArts = artworks
     .filter((artwork) => isArtworkType(artwork.type) && (artwork.height ?? 0) <= (artwork.width ?? 0))
+    .sort((a, b) => (b.height ?? 0) * (b.width ?? 0) - (a.height ?? 0) * (a.width ?? 0))
     .map((artwork) => ({ src: artwork.image, alt: title }))
 
   const artGroups: { heading: string; items: CarouselItem[]; variant: 'poster' | 'art' }[] = []
@@ -123,7 +135,7 @@ export function Show() {
 
   const trailerItems: CarouselItem[] = trailers
     .filter((trailer) => trailer.image)
-    .map((trailer) => ({ src: trailer.image as string, alt: trailer.name }))
+    .map((trailer) => ({ src: trailer.image as string, alt: trailer.name, video: trailer.video }))
 
   return (
       <article className="detail">
@@ -165,7 +177,7 @@ export function Show() {
                   <div className="section-header">
                     <h2>{t(lang, 'show.trailers')}</h2>
                   </div>
-                  <Carousel items={trailerItems} />
+                  <Carousel items={trailerItems} onItemClick={(item) => setLightbox(item)} />
                 </section>
               )}
               {artGroups.map((group) => (
@@ -173,7 +185,7 @@ export function Show() {
                   <div className="section-header">
                     <h2>{group.heading}</h2>
                   </div>
-                  <Carousel items={group.items} variant={group.variant} />
+                  <Carousel items={group.items} variant={group.variant} onItemClick={(item) => setLightbox(item)} />
                 </section>
               ))}
               {screenshotItems.length > 0 && (
@@ -181,12 +193,43 @@ export function Show() {
                   <div className="section-header">
                     <h2>{t(lang, 'show.screenshots')}</h2>
                   </div>
-                  <Carousel items={screenshotItems} />
+                  <Carousel items={screenshotItems} onItemClick={(item) => setLightbox(item)} />
                 </section>
               )}
             </div>
           </div>
         </div>
+        {lightbox && (
+          <div className="lightbox" role="dialog" aria-modal="true" onClick={() => setLightbox(null)}>
+            <button
+              type="button"
+              className="lightbox-close"
+              onClick={() => setLightbox(null)}
+              aria-label={t(lang, 'carousel.close')}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path d="M18 6l-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </button>
+            {lightbox.video ? (
+              <div className="lightbox-media">
+                <iframe
+                  src={lightbox.video}
+                  title={lightbox.alt}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <img
+                className="lightbox-img"
+                src={lightbox.src}
+                alt={lightbox.alt}
+                onClick={(e) => e.stopPropagation()}
+              />
+            )}
+          </div>
+        )}
       </article>
   )
 }
