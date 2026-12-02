@@ -32,9 +32,20 @@
       } catch (error) {
         /* localStorage may be unavailable — defaults are fine. */
       }
+      try {
+        // GitHub Pages SPA fallback: 404.html stores the deep link here.
+        var redirect = sessionStorage.getItem('wt-redirect')
+        if (redirect) {
+          sessionStorage.removeItem('wt-redirect')
+          if (redirect.startsWith('/')) history.replaceState(null, '', redirect)
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
+      } catch (error) {
+        /* storage unavailable — defaults are fine. */
+      }
     </script>
-    <script type="module" crossorigin src="/assets/index-2m-W_NoS.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-ClsemMz_.css">
+    <script type="module" crossorigin src="/assets/index-BBCJsobh.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-BR8Fj4yA.css">
   </head>
   <body>
     <div id="root"></div>
