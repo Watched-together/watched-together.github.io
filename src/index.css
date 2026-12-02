@@ -935,6 +935,7 @@ p {
 }
 .detail-body {
   flex-direction: column;
+  height: fit-content;
   border-color: transparent;
   border-radius: 18px;
   position:absolute;
@@ -1024,6 +1025,7 @@ p {
 }
 .carousel-item {
   flex: 0 0 auto;
+  margin: 10px 0;
   width: min(520px, 100%);
   scroll-snap-align: center;
 }
@@ -1465,6 +1467,7 @@ p {
     border-radius: 18px;
   }
   .detail {
+    min-height: fit-content;
     grid-template-columns: 1fr;
     gap: 24px;
   }
