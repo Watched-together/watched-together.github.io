@@ -143,9 +143,10 @@ export function Show() {
           {show.poster ? (
             <img src={show.poster} alt={title} />
           ) : (
-            <div className="poster-fallback" aria-hidden="true">
-              <span>WT</span>
-            </div>
+            <img src={"https://artworks.thetvdb.com/banners/images/missing/series.jpg"} alt={title} />
+            // <div className="poster-fallback" aria-hidden="true">
+            //   <span>WT</span>
+            // </div>
           )}
           <div className="detail-body">
             <div className="detail-header">

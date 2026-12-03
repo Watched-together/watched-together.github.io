@@ -16,6 +16,7 @@ type AuthContextValue = {
   signIn: (email: string, password: string) => Promise<AuthResult>
   signUp: (email: string, password: string) => Promise<AuthResult>
   signOut: () => Promise<void>
+  updateProfile: (displayName?: string, avatarUrl?: string) => Promise<{ ok: true } | { ok: false; code: AuthErrorCode }>
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
@@ -79,6 +80,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut()
   }, [])
 
+  const updateProfile = useCallback(
+    async (displayName?: string, avatarUrl?: string) => {
+      if (!supabase) return { ok: false as const, code: 'notConfigured' as const }
+      const data: Record<string, unknown> = {}
+      if (displayName !== undefined) data.display_name = displayName
+      if (avatarUrl !== undefined) data.avatar_url = avatarUrl
+      const { error } = await supabase.auth.updateUser({ data })
+      if (error) return { ok: false as const, code: 'generic' as const }
+      return { ok: true as const }
+    },
+    [],
+  )
+
   const value = useMemo<AuthContextValue>(() => {
     const metadata = session?.user.user_metadata as Record<string, unknown> | undefined
     const metaName = typeof metadata?.display_name === 'string' ? metadata.display_name : ''
@@ -94,8 +108,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signIn,
       signUp,
       signOut,
+      updateProfile,
     }
-  }, [session, loading, signIn, signUp, signOut])
+  }, [session, loading, signIn, signUp, signOut, updateProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

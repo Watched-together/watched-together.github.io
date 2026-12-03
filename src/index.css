@@ -599,8 +599,7 @@ p {
   margin-top: 24px;
 }
 .section {
-  margin-top: 40px;
-  margin-bottom: 40px;
+  margin: 10px 0;
 }
 .section-header {
   display: flex;
@@ -611,14 +610,21 @@ p {
 }
 .section-header h2 {
   font-size: 20px;
-  color: #f3f3ff;
+  color: var(--text);
   letter-spacing: -0.3px; 
   margin: 0;
+}
+/* Detail page headings sit on the semi-transparent dark panel over the poster —
+   keep them light in both themes. */
+.detail .section-header h2 {
+  color: var(--detail-heading);
 }
 .link-btn {
   background: transparent;
   border: none;
   color: var(--accent);
+  min-height: 20%;
+  height: 20%;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
@@ -787,8 +793,10 @@ p {
   animation: shimmer 1.4s infinite;
 }
 .poster-fallback {
-  width: 100%;
-  height: 100%;
+  width: auto;
+  min-height: 100%;
+  border-radius: 18px;
+  height: fit-content;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, var(--surface-3), var(--surface-2));
@@ -914,15 +922,16 @@ p {
 .detail {
   position: relative;
   width: 100%;
+  min-height: fit-content;
   display: flex;
   align-items: start;
 }
 .detail-poster {
   position: sticky;
   width: 100%;
+  min-height: fit-content;
   border-radius: 18px;
   min-width: fit-content;
-  border: 1px solid var(--border);
   background: var(--surface-3);
   box-shadow: var(--shadow-lg);
 }
@@ -930,14 +939,14 @@ p {
   border-radius: 18px;
   width: 100%;
   height: auto;
-  object-fit: cover;
+  object-fit: fill;
   opacity: 1;
 }
 .detail-body {
   flex-direction: column;
   min-height: 100%;
   height: fit-content;
-  border-color: transparent;
+  border: 1px solid var(--border);
   border-radius: 18px;
   position:absolute;
   padding: 40px 40px;
@@ -1027,7 +1036,6 @@ p {
 .carousel-item {
   flex: 0 0 auto;
   margin: 10px 0;
-  margin: 10px 0;
   width: min(520px, 100%);
   scroll-snap-align: center;
 }
@@ -1096,8 +1104,8 @@ p {
 }
 .lightbox-img {
   max-width: min(1200px, 94vw);
-  max-height: none;
-  min-width: 40%;
+  height: max-content;
+  width: auto;
   border-radius: 16px;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -1142,6 +1150,87 @@ p {
   border: 0;
   border-radius: 16px;
   background: #000;
+}
+.user-card {
+  max-width: 560px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.user-card-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+}
+.user-card-info h2 {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+  margin: 0;
+}
+.user-friend-add {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.user-friend-add h2 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  margin: 0;
+}
+.user-friend-form {
+  display: flex;
+  gap: 10px;
+}
+.user-friend-form .search-input {
+  flex: 1;
+}
+.user-panel {
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: rgba(17, 17, 27, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+.user-panel h2,
+.user-panel h1 {
+  color: var(--detail-heading);
+}
+.user-panel .page-head {
+  margin-bottom: 0;
+}
+.user-panel .user-list {
+  margin: 0;
+}
+.user-panel .user-list .section-header h2 {
+  color: var(--detail-heading);
+}
+.user-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.user-settings-row h2 {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  margin: 0;
 }
 .carousel-item-btn {
   display: block;
@@ -1469,13 +1558,14 @@ p {
     border-radius: 18px;
   }
   .detail {
-    min-height: fit-content;
-    min-height: fit-content;
+    height: max-content;
     grid-template-columns: 1fr;
     gap: 24px;
   }
-  .detail-poster {
-    max-width: 100%;
+  .detail-poster img{
+    object-fit: cover;
+    object-position: center;
+    width: 100%;
   }
 }
 @media (max-width: 720px) {

@@ -26,6 +26,19 @@ const WATCHLIST_ICON = (
     <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" />
   </svg>
 )
+const USER_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v-2" />
+    <circle cx="12" cy="7" r="4" />
+  </svg>
+)
+
+const SETTINGS_ICON = (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <circle cx="12" cy="12" r="3" />
+    <path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.8 4.8l-2.1 2.1M6.3 17.7l-2.1 2.1" />
+  </svg>
+)
 
 interface NavLink {
   path: string
@@ -41,6 +54,8 @@ const PRIMARY_LINKS: NavLink[] = [
 
 const SECONDARY_LINKS: NavLink[] = [
   { path: '/watchlist', labelKey: 'nav.watchlist', icon: WATCHLIST_ICON },
+  { path: '/user', labelKey: 'nav.user', icon: USER_ICON },
+  { path: '/settings', labelKey: 'nav.settings', icon: SETTINGS_ICON },
 ]
 
 export interface SidebarProps {

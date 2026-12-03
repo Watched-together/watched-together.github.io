@@ -24,7 +24,7 @@ export function Home() {
     const q = query.trim()
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
   }
-
+ 
   return (
     <>
       <section className="hero">
