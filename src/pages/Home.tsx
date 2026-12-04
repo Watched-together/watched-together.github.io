@@ -6,6 +6,8 @@ import { usePopular } from '../hooks/usePopular'
 import { t } from '../i18n'
 import { useRouter } from '../router-context'
 
+const FALLBACK_POSTER = 'https://artworks.thetvdb.com/banners/images/missing/series.jpg'
+
 const SEARCH_ICON = (
   <svg className="search-icon" viewBox="0 0 24 24">
     <circle cx="11" cy="11" r="8" />
@@ -18,16 +20,29 @@ export function Home() {
   const { lang } = useLang()
   const { shows, loading, error, reload } = usePopular()
   const [query, setQuery] = useState('')
+  const topShows = shows.slice(0, 5)
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const q = query.trim()
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
   }
- 
+
   return (
     <>
-      <section className="hero">
+      <section className={`hero${topShows.length > 0 ? ' hero-has-collage' : ''}`}>
+        {topShows.length > 0 && (
+          <>
+            <div className="hero-collage" aria-hidden="true">
+              {topShows.map((show) => (
+                <div className="hero-collage-item" key={`${show.type}-${show.id}`}>
+                  <img src={show.poster ?? FALLBACK_POSTER} alt="" loading="eager" />
+                </div>
+              ))}
+            </div>
+            <div className="hero-collage-overlay" aria-hidden="true" />
+          </>
+        )}
         <div className="hero-inner">
           <span className="hero-eyebrow">{t(lang, 'home.eyebrow')}</span>
           <h1 className="hero-title">{t(lang, 'home.title')}</h1>
