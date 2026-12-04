@@ -1,35 +1,47 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useLang } from '../contexts/LanguageContext'
-import { t } from '../i18n'
+import { useLang } from '../contexts/language-context'
+import { t, type Lang } from '../i18n'
 import { tvdb, type TvdbShow } from '../services/tvdb'
 
 export function usePopular() {
   const { lang } = useLang()
   const [shows, setShows] = useState<TvdbShow[]>([])
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<{ lang: Lang; message: string } | null>(null)
+  const [loadedLang, setLoadedLang] = useState<Lang | null>(null)
+  const [requestId, setRequestId] = useState(0)
 
-  const reload = useCallback(() => {
+  useEffect(() => {
     let active = true
-    setLoading(true)
-    setError(null)
     tvdb
       .popular(lang)
       .then((data) => {
-        if (active) setShows(data)
+        if (!active) return
+        setShows(data)
+        setError(null)
       })
       .catch((err) => {
-        if (active) setError(err instanceof Error ? err.message : t(lang, 'common.error'))
+        if (!active) return
+        setError({
+          lang,
+          message: err instanceof Error ? err.message : t(lang, 'common.error'),
+        })
       })
       .finally(() => {
-        if (active) setLoading(false)
+        if (active) setLoadedLang(lang)
       })
     return () => {
       active = false
     }
-  }, [lang])
+  }, [lang, requestId])
 
-  useEffect(() => reload(), [reload])
+  const reload = useCallback(() => {
+    setLoadedLang(null)
+    setError(null)
+    setRequestId((id) => id + 1)
+  }, [])
 
-  return { shows, loading, error, reload }
+  const loading = loadedLang !== lang
+  const currentError = error?.lang === lang ? error.message : null
+
+  return { shows, loading, error: currentError, reload }
 }

@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react'
-import { useAuth } from '../contexts/AuthContext'
-import { useLang } from '../contexts/LanguageContext'
+import { useAuth } from '../contexts/auth-context'
+import { useLang } from '../contexts/language-context'
 import { t } from '../i18n'
 
 const HOME_ICON = (

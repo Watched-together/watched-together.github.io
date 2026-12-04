@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { CardSkeleton } from '../components/CardSkeleton'
 import { ShowCard } from '../components/ShowCard'
-import { useLang } from '../contexts/LanguageContext'
+import { useLang } from '../contexts/language-context'
 import { usePopular } from '../hooks/usePopular'
 import { t } from '../i18n'
-import { useRouter } from '../router'
+import { useRouter } from '../router-context'
 
 const SEARCH_ICON = (
   <svg className="search-icon" viewBox="0 0 24 24">

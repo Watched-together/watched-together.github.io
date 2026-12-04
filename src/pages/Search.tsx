@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { CardSkeleton } from '../components/CardSkeleton'
 import { ShowCard } from '../components/ShowCard'
-import { useLang } from '../contexts/LanguageContext'
+import { useLang } from '../contexts/language-context'
 import { t } from '../i18n'
-import { useRouter } from '../router'
+import { useRouter } from '../router-context'
 import { tvdb, type TvdbShow } from '../services/tvdb'
 
 const SEARCH_ICON = (
@@ -17,47 +17,48 @@ export function Search() {
   const { navigate, search } = useRouter()
   const { lang } = useLang()
   const urlQuery = new URLSearchParams(search).get('q') ?? ''
+  const trimmedQuery = urlQuery.trim()
 
-  const [query, setQuery] = useState(urlQuery)
-  const [shows, setShows] = useState<TvdbShow[]>([])
-  const [loading, setLoading] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [draft, setDraft] = useState({ value: urlQuery, base: search })
+  const [results, setResults] = useState<{ query: string; shows: TvdbShow[] } | null>(null)
+  const [failedQuery, setFailedQuery] = useState<string | null>(null)
+  const [retryId, setRetryId] = useState(0)
+
+  const query = draft.base === search ? draft.value : urlQuery
+  const shows = results?.query === trimmedQuery ? results.shows : []
+  const failed = failedQuery === trimmedQuery
+  const loading =
+    Boolean(trimmedQuery) && results?.query !== trimmedQuery && !failed
 
   useEffect(() => {
-    const q = new URLSearchParams(search).get('q') ?? ''
-    setQuery(q)
-
-    if (!q.trim()) {
-      setShows([])
-      setFailed(false)
-      setLoading(false)
-      return
-    }
+    if (!trimmedQuery) return
 
     let active = true
-    setLoading(true)
-    setFailed(false)
     tvdb
-      .search(q.trim())
+      .search(trimmedQuery)
       .then((data) => {
-        if (active) setShows(data)
+        if (!active) return
+        setResults({ query: trimmedQuery, shows: data })
+        setFailedQuery(null)
       })
       .catch(() => {
-        if (active) setFailed(true)
-      })
-      .finally(() => {
-        if (active) setLoading(false)
+        if (active) setFailedQuery(trimmedQuery)
       })
 
     return () => {
       active = false
     }
-  }, [search])
+  }, [trimmedQuery, retryId])
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     const q = query.trim()
     navigate(q ? `/search?q=${encodeURIComponent(q)}` : '/search')
+  }
+
+  const retry = () => {
+    setFailedQuery(null)
+    setRetryId((id) => id + 1)
   }
 
   return (
@@ -73,7 +74,7 @@ export function Search() {
             className="search-input"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => setDraft({ value: e.target.value, base: search })}
             placeholder={t(lang, 'search.placeholder')}
             aria-label={t(lang, 'search.placeholder')}
             autoFocus
@@ -87,11 +88,11 @@ export function Search() {
       {failed ? (
         <div className="empty" role="alert">
           <p>{t(lang, 'common.error')}</p>
-          <button className="btn btn-outline" onClick={() => navigate(`/search?q=${encodeURIComponent(urlQuery)}`)}>
+          <button className="btn btn-outline" onClick={retry}>
             {t(lang, 'common.tryAgain')}
           </button>
         </div>
-      ) : !urlQuery.trim() ? (
+      ) : !trimmedQuery ? (
         <p className="muted search-hint">{t(lang, 'search.hint')}</p>
       ) : loading && shows.length === 0 ? (
         <CardSkeleton count={12} />

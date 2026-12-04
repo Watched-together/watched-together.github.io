@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { AuthShell } from '../components/AuthShell'
 import { PasswordInput } from '../components/PasswordInput'
-import { useAuth } from '../contexts/AuthContext'
-import { useLang } from '../contexts/LanguageContext'
+import { useAuth } from '../contexts/auth-context'
+import { useLang } from '../contexts/language-context'
 import { t } from '../i18n'
-import { useRouter } from '../router'
+import { useRouter } from '../router-context'
 import type { AuthErrorCode } from '../services/authErrors'
 import { validateCredentials, type FormErrorCode } from '../services/authValidation'
 

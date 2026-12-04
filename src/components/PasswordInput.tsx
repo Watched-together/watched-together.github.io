@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLang } from '../contexts/LanguageContext'
+import { useLang } from '../contexts/language-context'
 import { t } from '../i18n'
 
 interface PasswordInputProps {

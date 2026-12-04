@@ -1,12 +1,5 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
-
-type RouterContextValue = {
-  navigate: (to: string) => void
-  pathname: string
-  search: string
-}
-
-const RouterContext = createContext<RouterContextValue | undefined>(undefined)
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { RouterContext } from './router-context'
 
 type Location = { pathname: string; search: string }
 
@@ -41,12 +34,4 @@ export function Router({ children }: { children: ReactNode }) {
       {children}
     </RouterContext.Provider>
   )
-}
-
-export function useRouter() {
-  const ctx = useContext(RouterContext)
-  if (!ctx) {
-    throw new Error('useRouter must be used within Router')
-  }
-  return ctx
 }

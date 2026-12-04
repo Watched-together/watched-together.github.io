@@ -1,6 +1,6 @@
 import { CardSkeleton } from '../components/CardSkeleton'
 import { ShowCard } from '../components/ShowCard'
-import { useLang } from '../contexts/LanguageContext'
+import { useLang } from '../contexts/language-context'
 import { usePopular } from '../hooks/usePopular'
 import { t } from '../i18n'
 

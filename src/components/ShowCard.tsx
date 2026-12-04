@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useRouter } from '../router'
-import { useLang } from '../contexts/LanguageContext'
+import { useRouter } from '../router-context'
+import { useLang } from '../contexts/language-context'
 import { localizeTitle, type TvdbShow } from '../services/tvdb'
 import { localizeStatus, t } from '../i18n'
 

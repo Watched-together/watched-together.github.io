@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Carousel, type CarouselItem } from '../components/Carousel'
-import { useLang } from '../contexts/LanguageContext'
-import { localizeStatus, t } from '../i18n'
-import { useRouter } from '../router'
+import { useLang } from '../contexts/language-context'
+import { localizeStatus, t, type Lang } from '../i18n'
+import { useRouter } from '../router-context'
 import {
   isArtworkType,
   isScreenshotArtwork,
@@ -15,11 +15,8 @@ import {
   type TvdbTrailer,
 } from '../services/tvdb'
 
-export function Show() {
-  const { pathname, search, navigate } = useRouter()
-  const { lang } = useLang()
-  const id = pathname.split('/').pop() ?? ''
-  const type = ((new URLSearchParams(search).get('type') as MediaType) || 'series') as MediaType
+function ShowDetails({ id, type, lang }: { id: string; type: MediaType; lang: Lang }) {
+  const { navigate } = useRouter()
 
   const [show, setShow] = useState<TvdbShow | null>(null)
   const [artworks, setArtworks] = useState<TvdbArtwork[]>([])
@@ -30,9 +27,6 @@ export function Show() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
-    setFailed(false)
-    setArtworks([])
     tvdb
       .getShow(id, type, lang)
       .then((data) => {
@@ -233,4 +227,13 @@ export function Show() {
         )}
       </article>
   )
+}
+
+export function Show() {
+  const { pathname, search } = useRouter()
+  const { lang } = useLang()
+  const id = pathname.split('/').pop() ?? ''
+  const type = ((new URLSearchParams(search).get('type') as MediaType) || 'series') as MediaType
+
+  return <ShowDetails key={`${type}:${id}:${lang}`} id={id} type={type} lang={lang} />
 }

@@ -1,35 +1,15 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { authErrorCode, type AuthErrorCode } from '../services/authErrors'
+import { authErrorCode } from '../services/authErrors'
 import { isSupabaseConfigured, supabase } from '../services/supabase'
-
-export type AuthResult =
-  | { ok: true; needsConfirmation?: boolean }
-  | { ok: false; code: AuthErrorCode }
-
-type AuthContextValue = {
-  session: Session | null
-  loading: boolean
-  configured: boolean
-  displayName: string
-  email: string | null
-  signIn: (email: string, password: string) => Promise<AuthResult>
-  signUp: (email: string, password: string) => Promise<AuthResult>
-  signOut: () => Promise<void>
-  updateProfile: (displayName?: string, avatarUrl?: string) => Promise<{ ok: true } | { ok: false; code: AuthErrorCode }>
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined)
+import { AuthContext, type AuthContextValue, type AuthResult } from './auth-context'
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [loading, setLoading] = useState(isSupabaseConfigured)
 
   useEffect(() => {
-    if (!supabase) {
-      setLoading(false)
-      return
-    }
+    if (!supabase) return
 
     let active = true
     supabase.auth
@@ -113,12 +93,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [session, loading, signIn, signUp, signOut, updateProfile])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used within AuthProvider')
-  }
-  return ctx
 }

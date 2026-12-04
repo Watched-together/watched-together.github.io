@@ -1,19 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { useLang } from '../contexts/LanguageContext'
+import { useLang } from '../contexts/language-context'
 import { t } from '../i18n'
 
 export interface CarouselItem {
   src: string
   alt: string
-  /** Optional YouTube embed URL for trailers (rendered as iframe in the lightbox). */
-  video?: string
+ video?: string
 }
 
 interface CarouselProps {
   items: CarouselItem[]
-  /** 'art' — арты в формате 16/9 с cover (комбинируются по размеру); 'poster' — полный размер постеров. */
   variant?: 'poster' | 'art'
-  /** When provided, items become clickable and open the lightbox. */
   onItemClick?: (item: CarouselItem) => void
 }
 

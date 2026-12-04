@@ -1,4 +1,4 @@
-import { useCallback, useState, type FC } from 'react'
+import { useCallback, useState } from 'react'
 import { Header } from './components/Header'
 import { Sidebar } from './components/Sidebar'
 import { AuthProvider } from './contexts/AuthContext'
@@ -13,32 +13,31 @@ import { Settings } from './pages/Settings'
 import { Trending } from './pages/Trending'
 import { User } from './pages/User'
 import { Watchlist } from './pages/Watchlist'
-import { useRouter } from './router'
+import { useRouter } from './router-context'
 
-function matchRoute(pathname: string): FC {
-  if (pathname.startsWith('/show/')) return Show
-  if (pathname === '/user') return User
-  if (pathname === '/settings') return Settings
+function renderRoute(pathname: string) {
+  if (pathname.startsWith('/show/')) return <Show />
+  if (pathname === '/user') return <User />
+  if (pathname === '/settings') return <Settings />
   switch (pathname) {
     case '/trending':
-      return Trending
+      return <Trending />
     case '/search':
-      return Search
+      return <Search />
     case '/watchlist':
-      return Watchlist
+      return <Watchlist />
     case '/login':
-      return Login
+      return <Login />
     case '/register':
-      return Register
+      return <Register />
     default:
-      return Home
+      return <Home />
   }
 }
 
 export default function App() {
   const { navigate, pathname } = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
-  const Route = matchRoute(pathname)
 
   const go = useCallback(
     (to: string) => {
@@ -65,9 +64,7 @@ export default function App() {
                 onClose={() => setMenuOpen(false)}
               />
               <main className="app-main">
-                <div className="container">
-                  <Route />
-                </div>
+                <div className="container">{renderRoute(pathname)}</div>
               </main>
             </div>
           </div>

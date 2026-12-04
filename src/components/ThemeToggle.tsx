@@ -1,5 +1,5 @@
-import { useLang } from '../contexts/LanguageContext'
-import { useTheme } from '../contexts/ThemeContext'
+import { useLang } from '../contexts/language-context'
+import { useTheme } from '../contexts/theme-context'
 import { t } from '../i18n'
 
 const NEXT: Record<'light' | 'dark' | 'system', 'light' | 'dark' | 'system'> = {
