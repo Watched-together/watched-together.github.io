@@ -331,7 +331,8 @@ p {
   align-items: flex-start;
 }
 .app-sidebar {
-  position: sticky;
+  position: fixed;
+  overflow-x: hidden;
   top: 60px;
   height: calc(100svh - 60px);
   overflow-y: auto;
@@ -492,6 +493,8 @@ p {
 }
 
 .app-main {
+  position: relative;
+  margin-left: 256px;
   flex: 1;
   min-width: 0;
   padding: 28px 28px 64px;
@@ -615,8 +618,7 @@ p {
   letter-spacing: -0.3px; 
   margin: 0;
 }
-/* Detail page headings sit on the semi-transparent dark panel over the poster —
-   keep them light in both themes. */
+
 .detail .section-header h2 {
   color: var(--detail-heading);
 }
@@ -1092,7 +1094,6 @@ p {
   right: -8px;
 }
 
-/* Lightbox */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -1550,6 +1551,7 @@ p {
     z-index: 150;
   }
   .app-main {
+    margin-left: 0px;
     padding: 20px 16px 64px;
   }
   .hero {
@@ -1570,6 +1572,10 @@ p {
 @media (max-width: 720px) {
   .app-header-center {
     display: none;
+  }
+  .app-header {
+    display: flex;
+    justify-content: space-between;
   }
 }
 @media (max-width: 640px) {
