@@ -93,10 +93,8 @@ export function Sidebar({ navigate, current, open, onClose }: SidebarProps) {
 
   return (
     <aside className={`app-sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
-      <div className="nav-caption">{t(lang, 'nav.home')}</div>
       <nav className="nav">{PRIMARY_LINKS.map(renderLink)}</nav>
       <div className="nav-divider" />
-      <div className="nav-caption">{t(lang, 'nav.watchlist')}</div>
       <nav className="nav">{SECONDARY_LINKS.map(renderLink)}</nav>
 
       <div className="sidebar-auth">
